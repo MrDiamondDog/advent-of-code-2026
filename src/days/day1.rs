@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
-use crate::util::input::{parse_int_vec, read_file, split_by};
+use crate::util::input::{parse_int_vec, read_input, split_by};
 
-pub fn main() {
-    let input = parse_int_vec(split_by("\n", read_file(1)));
+pub fn main() -> (String, String) {
+    let input = parse_int_vec(split_by("\n", read_input(1)));
 
     let mut count: HashMap<i32, usize> = HashMap::new();
 
@@ -22,17 +22,14 @@ pub fn main() {
     let mut sorted_count: Vec<_> = count.into_iter().collect();
     sorted_count.sort_by(|x, y| x.1.cmp(&y.1));
 
-    println!(
-        "Part 1 Result: {}",
-        sorted_count.pop().unwrap().0
+    (
+        (sorted_count.pop().unwrap().0
             * sorted_count.pop().unwrap().0
-            * sorted_count.pop().unwrap().0,
-    );
-
-    println!(
-        "Part 2 Result: {}",
-        sorted_count.get(0).unwrap().0
+            * sorted_count.pop().unwrap().0)
+            .to_string(),
+        (sorted_count.get(0).unwrap().0
             * sorted_count.get(1).unwrap().0
-            * sorted_count.get(2).unwrap().0,
-    );
+            * sorted_count.get(2).unwrap().0)
+            .to_string(),
+    )
 }
