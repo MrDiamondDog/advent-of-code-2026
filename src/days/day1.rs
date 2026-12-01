@@ -2,16 +2,16 @@ use std::collections::HashMap;
 
 use crate::util::input::*;
 
-pub fn main() -> (fn() -> String, fn() -> String) {
+pub fn main() -> (fn(input: String) -> String, fn(input: String) -> String) {
     (part1, part2)
 }
 
-fn part1() -> String {
-    let input = parse_int_vec(split_by("\n", read_input(1)));
+fn part1(input: String) -> String {
+    let nums = parse_int_vec(split_by("\n", input));
 
     let mut count: HashMap<i32, usize> = HashMap::new();
 
-    for num in input {
+    for num in nums {
         match count.clone().get(&num) {
             Some(val) => {
                 count.remove(&num);
@@ -30,12 +30,12 @@ fn part1() -> String {
         .to_string()
 }
 
-fn part2() -> String {
-    let input = parse_int_vec(split_by("\n", read_input(1)));
+fn part2(input: String) -> String {
+    let nums = parse_int_vec(split_by("\n", input));
 
     let mut count: HashMap<i32, usize> = HashMap::new();
 
-    for num in input {
+    for num in nums {
         match count.clone().get(&num) {
             Some(val) => {
                 count.remove(&num);
