@@ -1,7 +1,10 @@
 use std::fs;
 
 pub fn read_input(day: usize) -> String {
-    fs::read_to_string(format!("./days/{}.txt", day)).unwrap()
+    fs::read_to_string(format!("./days/{}.txt", day))
+        .unwrap()
+        .trim()
+        .to_string()
 }
 
 pub fn split_by(delimeter: &str, str: String) -> Vec<String> {
