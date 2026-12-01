@@ -1,8 +1,12 @@
 use std::collections::HashMap;
 
-use crate::util::input::{parse_int_vec, read_input, split_by};
+use crate::util::input::*;
 
-pub fn main() -> (String, String) {
+pub fn main() -> (fn() -> String, fn() -> String) {
+    (part1, part2)
+}
+
+fn part1() -> String {
     let input = parse_int_vec(split_by("\n", read_input(1)));
 
     let mut count: HashMap<i32, usize> = HashMap::new();
@@ -22,14 +26,32 @@ pub fn main() -> (String, String) {
     let mut sorted_count: Vec<_> = count.into_iter().collect();
     sorted_count.sort_by(|x, y| x.1.cmp(&y.1));
 
-    (
-        (sorted_count.pop().unwrap().0
-            * sorted_count.pop().unwrap().0
-            * sorted_count.pop().unwrap().0)
-            .to_string(),
-        (sorted_count.get(0).unwrap().0
-            * sorted_count.get(1).unwrap().0
-            * sorted_count.get(2).unwrap().0)
-            .to_string(),
-    )
+    (sorted_count.pop().unwrap().0 * sorted_count.pop().unwrap().0 * sorted_count.pop().unwrap().0)
+        .to_string()
+}
+
+fn part2() -> String {
+    let input = parse_int_vec(split_by("\n", read_input(1)));
+
+    let mut count: HashMap<i32, usize> = HashMap::new();
+
+    for num in input {
+        match count.clone().get(&num) {
+            Some(val) => {
+                count.remove(&num);
+                count.insert(num, val + 1);
+            }
+            None => {
+                count.insert(num, 1);
+            }
+        };
+    }
+
+    let mut sorted_count: Vec<_> = count.into_iter().collect();
+    sorted_count.sort_by(|x, y| x.1.cmp(&y.1));
+
+    (sorted_count.get(0).unwrap().0
+        * sorted_count.get(1).unwrap().0
+        * sorted_count.get(2).unwrap().0)
+        .to_string()
 }

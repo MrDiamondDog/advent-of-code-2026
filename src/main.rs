@@ -1,85 +1,82 @@
 use colored::Colorize;
-use std::time::Instant;
+use std::{fs, time::Instant};
+
+use crate::util::input::{read_input, split_by};
 
 mod days;
 pub mod util;
 
-fn print_jolly(str: &str) {
-    let mut i = 0;
-    for char in str.chars() {
-        if i % 2 == 0 {
-            print!("{}", char.to_string().bright_red().bold());
-        } else {
-            print!("{}", char.to_string().bright_green().bold());
-        }
-
-        i += 1;
-    }
-    println!();
-}
-
-fn divider(len: usize) {
-    for _ in 0..len {
-        print!("{}", "-".bright_red());
-        print!("{}", "=".bright_green());
-    }
-    print!("{}", "*".bright_yellow().bold());
-    for _ in 0..len {
-        print!("{}", "=".bright_green());
-        print!("{}", "-".bright_red());
-    }
-    println!();
-}
-
 fn main() {
-    let days: Vec<fn() -> (String, String)> = vec![days::day1::main];
+    let days: Vec<fn() -> (fn() -> String, fn() -> String)> = vec![days::day1::main];
 
     print!("\n           ");
-    print_jolly("Advent of Code 2026");
+    util::output::print_jolly("Advent of Code 2026");
 
     let mut i = 0;
     for day in days {
-        let start = Instant::now();
+        let input = fs::read(format!("./days/{}.txt", i + 1))
+            .expect(&format!("Input file for day {} does not exist!", i + 1));
+        let input_str = split_by("\n", read_input(i + 1));
 
-        let part1: String;
-        let part2: String;
-        {
-            let res = day();
-            part1 = res.0;
-            part2 = res.1;
-        }
+        let start_1 = Instant::now();
+        let part1 = (day().0)();
+        let end_1 = Instant::now();
 
-        let end = Instant::now();
-        let elapsed = end.duration_since(start);
-        let elapsed_ms = elapsed.as_millis();
+        let start_2 = Instant::now();
+        let part2 = (day().1)();
+        let end_2 = Instant::now();
 
-        divider(10);
+        let elapsed_1 = end_1.duration_since(start_1).as_secs_f64();
+        let elapsed_2 = end_2.duration_since(start_2).as_secs_f64();
+
+        util::output::divider(10);
         println!(
             "{} {}",
-            "Day".bright_white(),
-            (i + 1).to_string().bright_yellow()
+            "Day".bold(),
+            (i + 1).to_string().bright_yellow().bold()
         );
         println!(
             "{} Part 1 {} {}",
-            "->".black(),
+            "=>".black(),
             "-".black(),
-            part1.bright_yellow()
+            part1.bright_yellow().bold()
+        );
+        println!(
+            "{} {:.5}{}",
+            "==>".black(),
+            (elapsed_1 * 1000.0).to_string().black(),
+            "ms".black()
         );
         println!(
             "{} Part 2 {} {}",
-            "->".black(),
+            "=>".black(),
             "-".black(),
-            part2.bright_yellow()
+            part2.bright_yellow().bold()
         );
         println!(
-            "{} Elapsed {} {:.5}{}",
-            "->".black(),
-            "-".black(),
-            elapsed_ms.to_string().bright_yellow(),
+            "{} {:.5}{}",
+            "==>".black(),
+            (elapsed_2 * 1000.0).to_string().black(),
             "ms".black()
+        );
+        println!(
+            "{} Total Elapsed {} {:.5}{}",
+            "=>".black(),
+            "-".black(),
+            (elapsed_1 * 1000.0 + elapsed_2 * 1000.0)
+                .to_string()
+                .yellow(),
+            "ms".black()
+        );
+        println!(
+            "{} Input {} {} bytes, {} lines",
+            "=>".black(),
+            "-".black(),
+            input.len().to_string().yellow(),
+            input_str.len().to_string().yellow()
         );
         i += 1;
     }
 
-    divider(10);
+    util::output::divider(10);
 }
