@@ -32,18 +32,37 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
         (day + 1).to_string().bright_yellow().bold()
     );
 
-    let start = Instant::now();
+    let start_p1 = Instant::now();
     let part1 = (parts.0)(input_str.clone());
-    let part2 = (parts.1)(input_str.clone());
-    let end = Instant::now();
+    let end_p1 = Instant::now();
 
-    let elapsed = end.duration_since(start).as_secs_f64();
+    let start_p2 = Instant::now();
+    let part2 = (parts.1)(input_str.clone());
+    let end_p2 = Instant::now();
+
+    let elapsed_p1 = end_p1.duration_since(start_p1).as_secs_f64();
+    let elapsed_p2 = end_p2.duration_since(start_p2).as_secs_f64();
 
     println!(
         "{} Total Elapsed {} {:.5}{}",
         "├".black(),
         "-".black(),
-        (elapsed * 1000.0).to_string().yellow(),
+        ((elapsed_p1 + elapsed_p2) * 1000.0).to_string().yellow(),
+        "ms".black()
+    );
+
+    println!(
+        "{} Part 1 {} {:.5}{}",
+        "│ ├".black(),
+        "-".black(),
+        (elapsed_p1 * 1000.0).to_string().yellow(),
+        "ms".black()
+    );
+    println!(
+        "{} Part 2 {} {:.5}{}",
+        "│ └".black(),
+        "-".black(),
+        (elapsed_p2 * 1000.0).to_string().yellow(),
         "ms".black()
     );
 
