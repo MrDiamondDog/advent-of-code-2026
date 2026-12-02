@@ -4,50 +4,53 @@ pub fn main() -> (fn(input: String) -> String, fn(input: String) -> String) {
     (part1, part2)
 }
 
+fn instruction_index(instruction: char) -> u32 {
+    match instruction {
+        'r' => 0,
+        'o' => 1,
+        'y' => 2,
+        'g' => 3,
+        'b' => 4,
+        'v' => 5,
+        _ => panic!("invalid instruction"),
+    }
+}
+
 fn part1(input: String) -> String {
-    let order: Vec<_> = "roygbv".chars().collect();
-    let instructions: Vec<_> = input.chars().collect();
-    let mut position: usize;
+    let instructions = input.chars();
+    let mut position: u32;
     let mut distance: u32 = 0;
 
     for instruction in instructions {
-        let old_pos: usize = distance as usize % order.len();
-        position = order.iter().position(|c| c == &instruction).unwrap();
+        let old_pos: u32 = distance % 6;
+        position = instruction_index(instruction);
 
         if position > old_pos {
-            distance += position as u32 - old_pos as u32;
+            distance += position - old_pos;
         } else {
-            distance += order.len() as u32 - old_pos as u32 + position as u32;
+            distance += 6 - old_pos + position;
         }
     }
 
     distance.to_string()
 }
 
-fn calc_distance(from: usize, to: usize) -> u32 {
-    let order: Vec<char> = "roygbv".chars().collect();
-
-    if to > from {
-        to as u32 - from as u32
-    } else {
-        order.len() as u32 - from as u32 + to as u32
-    }
+fn calc_distance(from: u32, to: u32) -> u32 {
+    if to > from { to - from } else { 6 - from + to }
 }
 
 fn part2(input: String) -> String {
-    let order: Vec<char> = "roygbv".chars().collect();
     let instructions: Vec<_> = input.chars().collect();
-    let mut position: usize = 0;
+    let mut position: u32 = 0;
     let mut distance: u32 = 0;
 
-    let mut total_instructions: usize = 0;
+    let mut total_instructions: u32 = 0;
     let mut instruction_count: HashMap<char, usize> = HashMap::new();
 
     for instruction in instructions {
         total_instructions += 1;
         match instruction_count.clone().get(&instruction) {
             Some(val) => {
-                instruction_count.remove(&instruction);
                 instruction_count.insert(instruction, val + 1);
             }
             None => {
@@ -61,33 +64,25 @@ fn part2(input: String) -> String {
         let mut best_instruction_dist: u32 = 0;
 
         for c in instruction_count.keys() {
-            let dist = calc_distance(position, order.iter().position(|o| o == c).unwrap());
-            // println!("{} = {}", c, dist);
+            let dist = calc_distance(position, instruction_index(*c));
             if dist > best_instruction_dist {
-                // println!("New best!");
                 best_instruction = *c;
                 best_instruction_dist = dist;
+            }
+            if best_instruction_dist >= 6 {
+                break;
             }
         }
 
         let new_count = instruction_count.get(&best_instruction).unwrap() - 1;
-        instruction_count.remove(&best_instruction);
-        if new_count > 0 {
+        if new_count <= 0 {
+            instruction_count.remove(&best_instruction);
+        } else {
             instruction_count.insert(best_instruction, new_count);
         }
-        // println!(
-        //     "Taking {} for {} distance",
-        //     best_instruction, best_instruction_dist
-        // );
-        distance += best_instruction_dist;
-        position = order.iter().position(|c| c == &best_instruction).unwrap();
 
-        // println!(
-        //     "New distance: {}, pos: {}, instructions left: {}",
-        //     distance,
-        //     position,
-        //     total_instructions - 1
-        // );
+        distance += best_instruction_dist;
+        position = instruction_index(best_instruction);
 
         total_instructions -= 1;
     }

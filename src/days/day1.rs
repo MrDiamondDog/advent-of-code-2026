@@ -14,7 +14,6 @@ fn part1(input: String) -> String {
     for num in nums {
         match count.clone().get(&num) {
             Some(val) => {
-                count.remove(&num);
                 count.insert(num, val + 1);
             }
             None => {
@@ -38,7 +37,6 @@ fn part2(input: String) -> String {
     for num in nums {
         match count.clone().get(&num) {
             Some(val) => {
-                count.remove(&num);
                 count.insert(num, val + 1);
             }
             None => {
