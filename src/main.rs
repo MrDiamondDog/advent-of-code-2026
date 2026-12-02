@@ -32,12 +32,6 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
         (day + 1).to_string().bright_yellow().bold()
     );
 
-    let example_part1 = (parts.0)(example_input.clone());
-    let example_part2 = (parts.1)(example_input.clone());
-
-    let example_part1_passed = example_part1 == example_answer_part1;
-    let example_part2_passed = example_part2 == example_answer_part2;
-
     let start = Instant::now();
     let part1 = (parts.0)(input_str.clone());
     let part2 = (parts.1)(input_str.clone());
@@ -54,6 +48,10 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
     );
 
     println!("{} Part 1", "├".black());
+
+    let example_part1 = (parts.0)(example_input.clone());
+    let example_part1_passed = example_part1 == example_answer_part1;
+
     println!(
         "{} Example {} {}",
         "│ ├".black(),
@@ -79,6 +77,9 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
         part1.bright_yellow().bold()
     );
     println!("{} Part 2", "└".black());
+
+    let example_part2 = (parts.1)(example_input.clone());
+    let example_part2_passed = example_part2 == example_answer_part2;
 
     println!(
         "{} Example {} {}",
@@ -108,7 +109,7 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
 fn main() {
     let days: Vec<fn() -> (fn(String) -> String, fn(String) -> String)> = vec![
         days::day1::main,
-        // days::day2::main,
+        days::day2::main,
         // days::day3::main,
         // days::day4::main,
         // days::day5::main,
