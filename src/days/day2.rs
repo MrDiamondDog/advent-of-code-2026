@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 
 pub fn main() -> (fn(input: String) -> String, fn(input: String) -> String) {
     (part1, part2)

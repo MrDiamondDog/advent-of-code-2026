@@ -1,4 +1,4 @@
-use colored::Colorize;
+use colored::{ColoredString, Colorize};
 use std::{env, fs, time::Instant};
 
 use crate::util::input::{read_input, split_by};
@@ -9,22 +9,29 @@ pub mod util;
 fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
     let input_str = read_input(day + 1);
 
-    let mut example_input = fs::read_to_string(format!("./days/{}-example.txt", day + 1))
+    let mut example_input_answers: Vec<(String, String)> = Vec::new();
+    let example_inputs: Vec<String> = fs::read_to_string(format!("./days/{}-example.txt", day + 1))
         .expect(&format!(
             "Example input file for day {} does not exist!",
             day + 1
         ))
         .trim()
-        .to_string();
-
-    let mut example_lines = split_by("\n", example_input.clone());
-    let example_answer_part2 = example_lines
-        .pop()
-        .expect("Could not pop last line of example input");
-    let example_answer_part1 = example_lines
-        .pop()
-        .expect("Could not pop last line of example input");
-    example_input = example_lines.join("\n");
+        .to_string()
+        .split("\n---\n")
+        .map(|s| {
+            let mut split: Vec<_> = s.split("\n").collect();
+            let ans_2 = split
+                .pop()
+                .expect("Could not find example answer")
+                .to_string();
+            let ans_1 = split
+                .pop()
+                .expect("Could not find example answer")
+                .to_string();
+            example_input_answers.push((ans_1, ans_2));
+            split.join("\n")
+        })
+        .collect();
 
     let examples_only = env::args()
         .collect::<Vec<String>>()
@@ -82,23 +89,52 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
 
     println!("{} Part 1", "├".black());
 
-    let example_part1 = (parts.0)(example_input.clone());
-    let example_part1_passed = example_part1 == example_answer_part1;
+    let mut example_part1_outputs: Vec<String> = Vec::new();
+    for example_input in example_inputs.clone() {
+        example_part1_outputs.push((parts.0)(example_input));
+    }
 
-    println!(
-        "{} Example {} {}",
+    let example_part1_passed = example_part1_outputs
+        .iter()
+        .zip(example_input_answers.iter().map(|a| &a.0))
+        .filter(|&(a, b)| a == b)
+        .count()
+        == example_part1_outputs.len();
+
+    print!(
+        "{} Example Tests {} {}",
         "│ ├".black(),
         "-".black(),
         if example_part1_passed {
-            "PASS".green().bold()
+            "PASSED\n".green().bold()
         } else {
-            format!(
-                "{} {} Expected {}, got {}",
-                "FAIL".red().bold(),
-                "-".black(),
-                example_answer_part1.to_string().yellow(),
-                example_part1.to_string().yellow()
-            )
+            format!("{} {}", "FAILED".red().bold(), {
+                let mut str: String = "".to_string();
+                let mut i = 0;
+                for (output, expected) in example_part1_outputs
+                    .iter()
+                    .zip(example_input_answers.iter().map(|a| &a.0))
+                {
+                    let tree_char = if i == example_part1_outputs.len() - 1 {
+                        "│ │ └".black()
+                    } else {
+                        "│ │ ├".black()
+                    };
+                    if output != expected {
+                        str += &format!(
+                            "\n{} Test {}: {}, expected {}",
+                            tree_char,
+                            i + 1,
+                            output.to_string().red(),
+                            expected.to_string().yellow()
+                        )
+                    }
+
+                    i += 1;
+                }
+                str += "\n";
+                str
+            })
             .into()
         }
     );
@@ -114,22 +150,52 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
 
     println!("{} Part 2", "└".black());
 
-    let example_part2 = (parts.1)(example_input.clone());
-    let example_part2_passed = example_part2 == example_answer_part2;
+    let mut example_part2_outputs: Vec<String> = Vec::new();
+    for example_input in example_inputs {
+        example_part2_outputs.push((parts.1)(example_input));
+    }
 
-    println!(
-        "{} Example {} {}",
+    let example_part2_passed = example_part2_outputs
+        .iter()
+        .zip(example_input_answers.iter().map(|a| &a.1))
+        .filter(|&(a, b)| a == b)
+        .count()
+        == example_part2_outputs.len();
+
+    print!(
+        "{} Example Tests {} {}",
         "  ├".black(),
         "-".black(),
         if example_part2_passed {
-            "PASS".green().bold()
+            "PASSED\n".green().bold()
         } else {
-            format!(
-                "{} - Expected {}, got {}",
-                "FAIL".red().bold(),
-                example_answer_part2.to_string().yellow(),
-                example_part2.to_string().yellow()
-            )
+            format!("{} {}", "FAILED".red().bold(), {
+                let mut str: String = "".to_string();
+                let mut i = 0;
+                for (output, expected) in example_part2_outputs
+                    .iter()
+                    .zip(example_input_answers.iter().map(|a| &a.1))
+                {
+                    let tree_char = if i == example_part2_outputs.len() - 1 {
+                        "  │ └".black()
+                    } else {
+                        "  │ ├".black()
+                    };
+                    if output != expected {
+                        str += &format!(
+                            "\n{} Test {}: {}, expected {}",
+                            tree_char,
+                            i + 1,
+                            output.to_string().red(),
+                            expected.to_string().yellow()
+                        )
+                    }
+
+                    i += 1;
+                }
+                str += "\n";
+                str
+            })
             .into()
         }
     );
