@@ -26,6 +26,10 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
         .expect("Could not pop last line of example input");
     example_input = example_lines.join("\n");
 
+    let examples_only = env::args()
+        .collect::<Vec<String>>()
+        .contains(&"--examples".to_string());
+
     println!(
         "{} {}",
         "Day".bold(),
@@ -33,38 +37,48 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
     );
 
     let start_p1 = Instant::now();
-    let part1 = (parts.0)(input_str.clone());
+    let part1 = if examples_only {
+        "".to_string()
+    } else {
+        (parts.0)(input_str.clone())
+    };
     let end_p1 = Instant::now();
 
     let start_p2 = Instant::now();
-    let part2 = (parts.1)(input_str.clone());
+    let part2 = if examples_only {
+        "".to_string()
+    } else {
+        (parts.1)(input_str.clone())
+    };
     let end_p2 = Instant::now();
 
     let elapsed_p1 = end_p1.duration_since(start_p1).as_secs_f64();
     let elapsed_p2 = end_p2.duration_since(start_p2).as_secs_f64();
 
-    println!(
-        "{} Total Elapsed {} {:.5}{}",
-        "├".black(),
-        "-".black(),
-        ((elapsed_p1 + elapsed_p2) * 1000.0).to_string().yellow(),
-        "ms".black()
-    );
+    if !examples_only {
+        println!(
+            "{} Total Elapsed {} {:.5}{}",
+            "├".black(),
+            "-".black(),
+            ((elapsed_p1 + elapsed_p2) * 1000.0).to_string().yellow(),
+            "ms".black()
+        );
 
-    println!(
-        "{} Part 1 {} {:.5}{}",
-        "│ ├".black(),
-        "-".black(),
-        (elapsed_p1 * 1000.0).to_string().yellow(),
-        "ms".black()
-    );
-    println!(
-        "{} Part 2 {} {:.5}{}",
-        "│ └".black(),
-        "-".black(),
-        (elapsed_p2 * 1000.0).to_string().yellow(),
-        "ms".black()
-    );
+        println!(
+            "{} Part 1 {} {:.5}{}",
+            "│ ├".black(),
+            "-".black(),
+            (elapsed_p1 * 1000.0).to_string().yellow(),
+            "ms".black()
+        );
+        println!(
+            "{} Part 2 {} {:.5}{}",
+            "│ └".black(),
+            "-".black(),
+            (elapsed_p2 * 1000.0).to_string().yellow(),
+            "ms".black()
+        );
+    }
 
     println!("{} Part 1", "├".black());
 
@@ -89,12 +103,15 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
         }
     );
 
-    println!(
-        "{} Solution {} {}",
-        "│ └".black(),
-        "-".black(),
-        part1.bright_yellow().bold()
-    );
+    if !examples_only {
+        println!(
+            "{} Solution {} {}",
+            "│ └".black(),
+            "-".black(),
+            part1.bright_yellow().bold()
+        );
+    }
+
     println!("{} Part 2", "└".black());
 
     let example_part2 = (parts.1)(example_input.clone());
@@ -117,19 +134,21 @@ fn test_day(day: usize, parts: (fn(String) -> String, fn(String) -> String)) {
         }
     );
 
-    println!(
-        "{} Solution {} {}",
-        "  └".black(),
-        "-".black(),
-        part2.bright_yellow().bold()
-    );
+    if !examples_only {
+        println!(
+            "{} Solution {} {}",
+            "  └".black(),
+            "-".black(),
+            part2.bright_yellow().bold()
+        );
+    }
 }
 
 fn main() {
     let days: Vec<fn() -> (fn(String) -> String, fn(String) -> String)> = vec![
         days::day1::main,
         days::day2::main,
-        // days::day3::main,
+        days::day3::main,
         // days::day4::main,
         // days::day5::main,
         // days::day6::main,

@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 pub fn main() -> (fn(input: String) -> String, fn(input: String) -> String) {
     (part1, part2)
@@ -49,7 +49,7 @@ fn part2(input: String) -> String {
 
     for instruction in instructions {
         total_instructions += 1;
-        match instruction_count.clone().get(&instruction) {
+        match instruction_count.get(&instruction) {
             Some(val) => {
                 instruction_count.insert(instruction, val + 1);
             }
